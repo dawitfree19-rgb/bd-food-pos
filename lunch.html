@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Lunch Menu 💖</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>🍽 Lunch Menu 💖</header>
+
+<div class="container">
+    <div id="menu"></div>
+
+    <button class="addBtn" onclick="goConfirm()">Confirm Selection 💖</button>
+</div>
+
+<script>
+let selected = {};
+const foods = [
+    {name:"BEYAYNET",price:80},{name:"SILS",price:80},{name:"KEY MISR",price:80},
+    {name:"DIFN MISR BE ALACH",price:80},{name:"ATER KK BE ALCHA",price:80}
+];
+
+// Show menu
+const menuDiv = document.getElementById("menu");
+foods.forEach(f=>{
+    menuDiv.innerHTML += `
+    <div class="foodCard">
+        <div>${f.name} - ${f.price} 💖</div>
+        <div class="qty">
+            <button onclick="qty('${f.name}',-1)">-</button>
+            <span id="${f.name}">0</span>
+            <button onclick="qty('${f.name}',1)">+</button>
+        </div>
+    </div>`;
+});
+
+function qty(food,v){
+    if(!selected[food]) selected[food]=0;
+    selected[food]+=v;
+    if(selected[food]<0) selected[food]=0;
+    const span=document.getElementById(food);
+    span.innerText=selected[food];
+}
+
+// Go to confirm page
+function goConfirm(){
+    const selectedItems = {};
+    Object.keys(selected).forEach(f=>{
+        if(selected[f]>0) selectedItems[f]=selected[f];
+    });
+    if(Object.keys(selectedItems).length===0){
+        alert("Select at least one food 💖");
+        return;
+    }
+    localStorage.setItem("selectedItems", JSON.stringify(selectedItems));
+    localStorage.setItem("menuType", "lunch");
+    window.location.href = "confirm.html";
+}
+</script>
+</body>
+</html>

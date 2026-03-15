@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Confirm Order 💖</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>✔ Confirm Your Order 💖</header>
+
+<div class="container">
+    <!-- Selected foods -->
+    <div id="orderSummary"></div>
+
+    <!-- Customer info -->
+    <input type="text" id="name" placeholder="✨ Name (optional) ✨">
+    <input type="text" id="phone" placeholder="📞 Phone Number (optional)">
+
+    <!-- Confirm button -->
+    <button class="addBtn" onclick="confirmOrder()">Confirm & Save 💖</button>
+</div>
+
+<script>
+// Load selected items from localStorage
+const selectedItems = JSON.parse(localStorage.getItem("selectedItems") || "{}");
+const menuType = localStorage.getItem("menuType") || "menu";
+
+// Show summary
+const orderDiv = document.getElementById("orderSummary");
+let total = 0;
+for (let food in selectedItems){
+    const qty = selectedItems[food];
+    const price = (menuType==="lunch" ? [
+        {name:"BEYAYNET",price:80},{name:"SILS",price:80},{name:"KEY MISR",price:80},
+        {name:"DIFN MISR BE ALACH",price:80},{name:"ATER KK BE ALCHA",price:80}
+    ] : [
+        {name:"BEYAYNET",price:80},{name:"SILS",price:80},{name:"KEY MISR",price:80},
+        {name:"MACARONI BE SIGO",price:80},{name:"PASTA BE TIMATIM",price:80}
+    ]).find(x=>x.name===food).price;
+    total += price*qty;
+    orderDiv.innerHTML += `<div class="foodCard">${food} x${qty} = ${qty*price} 💖</div>`;
+}
+orderDiv.innerHTML += `<h3>Total: ${total} birr 💖</h3>`;
+
+// Confirm order
+function confirmOrder(){
+    const name = document.getElementById("name").value;
+    const phone = document.getElementById("phone").value;
+
+    let orders = JSON.parse(localStorage.getItem("orders")||"[]");
+    orders.push({
+        id: (parseInt(localStorage.getItem("orderCounter")) || 1),
+        menuType,
+        items: selectedItems,
+        name,
+        phone,
+        total,
+        date: new Date().toISOString()
+    });
+    localStorage.setItem("orders", JSON.stringify(orders));
+    localStorage.setItem("orderCounter", (orders.length+1));
+
+    // Heart pop animation
+    const heart = document.createElement("div");
+    heart.innerText="💖";
+    heart.style.position="fixed";
+    heart.style.fontSize="36px";
+    heart.style.left="50%";
+    heart.style.top="50%";
+    heart.style.transform="translate(-50%,-50%)";
+    heart.style.opacity="1";
+    heart.style.transition="all 1s ease-out";
+    document.body.appendChild(heart);
+    setTimeout(()=>{
+        heart.style.top="20%";
+        heart.style.opacity="0";
+        heart.style.transform="scale(2)";
+    },50);
+    setTimeout(()=>{heart.remove();},1050);
+
+    alert("Order saved successfully! 💖");
+
+    // Redirect back to dashboard (index.html)
+    window.location.href = "index.html";
+}
+</script>
+</body>
+</html>

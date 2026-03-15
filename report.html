@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Sales Report 💖</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.report-buttons {
+    display: flex; justify-content: space-around; margin:15px 0;
+}
+.report-buttons div {
+    flex:1;
+    margin: 0 5px;
+    padding:14px;
+    text-align:center;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:bold;
+    color:white;
+    box-shadow:0 6px 12px rgba(0,0,0,0.25);
+    transition:0.3s;
+}
+#dailyBtn {background:#8ecae6;}   /* soft blue */
+#weeklyBtn {background:#ffd166;}  /* soft yellow */
+#monthlyBtn {background:#e5e5e5; color:#333;} /* soft platinum */
+.report-buttons div:hover { transform:scale(1.05); }
+
+/* Table styling */
+table { width:100%; border-collapse: collapse; margin-top:12px; }
+th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+th { background:#ff66aa; color:white; }
+.total-summary { background:#b8f2b8; font-weight:bold; margin-top:12px; padding:10px; border-radius:10px; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>📊 Sales Reports 💖</header>
+
+<div class="container">
+    <div class="report-buttons">
+        <div id="dailyBtn">Daily</div>
+        <div id="weeklyBtn">Weekly</div>
+        <div id="monthlyBtn">Monthly</div>
+    </div>
+
+    <div id="reportContent"></div>
+</div>
+
+<script>
+// Load all orders
+const orders = JSON.parse(localStorage.getItem("orders")||"[]");
+
+// Filter functions
+function getDailyOrders(){
+    const today = new Date().toISOString().split("T")[0];
+    return orders.filter(o=> o.date.startsWith(today));
+}
+function getWeeklyOrders(){
+    const now = new Date();
+    const oneWeekAgo = new Date(now.getTime() - 7*24*60*60*1000);
+    return orders.filter(o=> new Date(o.date) >= oneWeekAgo);
+}
+function getMonthlyOrders(){
+    const now = new Date();
+    const month = now.getMonth();
+    const year = now.getFullYear();
+    return orders.filter(o=> {
+        const d = new Date(o.date);
+        return d.getMonth() === month && d.getFullYear() === year;
+    });
+}
+
+// Render table
+function renderOrders(filtered){
+    if(filtered.length===0){
+        document.getElementById("reportContent").innerHTML="<p>No orders found 💖</p>";
+        return;
+    }
+
+    let html = `<table>
+        <tr><th>Name</th><th>Phone</th><th>Food</th><th>Qty</th><th>Price</th></tr>`;
+
+    let totalIncome = 0;
+    let totalOrders = 0;
+
+    filtered.forEach(o=>{
+        for(let food in o.items){
+            const qty = o.items[food];
+            const price = (o.menuType==="lunch" ? [
+                {name:"BEYAYNET",price:80},{name:"SILS",price:80},{name:"KEY MISR",price:80}
+            ] : [
+                {name:"BEYAYNET",price:80},{name:"SILS",price:80},{name:"KEY MISR",price:80}
+            ]).find(x=>x.name===food)?.price || 0;
+            html += `<tr>
+                <td>${o.name || "Unknown"}</td>
+                <td>${o.phone || "Unknown"}</td>
+                <td>${food}</td>
+                <td>${qty}</td>
+                <td>${qty*price}</td>
+            </tr>`;
+            totalIncome += qty*price;
+            totalOrders += qty;
+        }
+    });
+
+    html += `</table>
+    <div class="total-summary">Total Orders: ${totalOrders} 💖 Total Income: ${totalIncome} birr 💖</div>`;
+
+    document.getElementById("reportContent").innerHTML = html;
+}
+
+// Button events
+document.getElementById("dailyBtn").onclick = ()=> renderOrders(getDailyOrders());
+document.getElementById("weeklyBtn").onclick = ()=> renderOrders(getWeeklyOrders());
+document.getElementById("monthlyBtn").onclick = ()=> renderOrders(getMonthlyOrders());
+
+// Show daily by default
+renderOrders(getDailyOrders());
+</script>
+
+</body>
+</html>

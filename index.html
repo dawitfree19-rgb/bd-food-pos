@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 BD FOOD DELIVERY POS 💖</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>💖 BD FOOD DELIVERY POS 💖</header>
+
+<div class="container">
+    <!-- Large Menu -->
+    <div class="dashboard-row">
+        <div class="icon-card menu" onclick="openMenu('lunch')">🍽 Lunch</div>
+        <div class="icon-card menu" onclick="openMenu('dinner')">🌙 Dinner</div>
+    </div>
+
+    <!-- Smaller Report Icons -->
+    <div class="dashboard-row">
+        <div class="icon-card report" onclick="openReport('daily')">📅 Daily</div>
+        <div class="icon-card report weekly" onclick="openReport('weekly')">📊 Weekly</div>
+        <div class="icon-card report monthly" onclick="openReport('monthly')">📈 Monthly</div>
+    </div>
+
+    <!-- Total income -->
+    <div id="totalIncome">Total Income: 0 birr</div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
